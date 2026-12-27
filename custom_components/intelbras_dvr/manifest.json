@@ -1,4 +1,6 @@
 {
+  "domain": "intelbras_dvr",
+  "name": "Intelbras DVR",
   "codeowners": [
     "@Constantini21"
   ],
@@ -13,11 +15,9 @@
     "websocket_api"
   ],
   "documentation": "https://github.com/constantini-ha/intelbras_dvr",
-  "domain": "intelbras_dvr",
   "integration_type": "device",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/constantini-ha/intelbras_dvr/issues",
-  "name": "Intelbras DVR",
   "requirements": [
     "httpx>=0.24"
   ],
