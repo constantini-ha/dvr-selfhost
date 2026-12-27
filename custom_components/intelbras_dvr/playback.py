@@ -383,7 +383,7 @@ def _read_text(path: str) -> str:
         return handle.read()
 
 
-def _loaded_entry(hass: HomeAssistant, entry_id: str | None):
+def loaded_entry(hass: HomeAssistant, entry_id: str | None):
     loaded = hass.data.get(DOMAIN, {})
     for entry in hass.config_entries.async_entries(DOMAIN):
         data = loaded.get(entry.entry_id)
@@ -393,7 +393,7 @@ def _loaded_entry(hass: HomeAssistant, entry_id: str | None):
 
 
 def _entry_client(hass: HomeAssistant, entry_id: str | None):
-    return _loaded_entry(hass, entry_id)[1]
+    return loaded_entry(hass, entry_id)[1]
 
 
 @websocket_api.websocket_command(
@@ -460,7 +460,7 @@ async def websocket_live(hass, connection, msg):
     Unsubscribing, or the app closing its connection, stops the conversion at once when nobody
     else watches; the idle sweep only catches a phone that went silent with the socket open.
     """
-    entry, _client = _loaded_entry(hass, msg.get("entry_id"))
+    entry, _client = loaded_entry(hass, msg.get("entry_id"))
     if entry is None:
         connection.send_error(msg["id"], "not_loaded", "DVR not loaded")
         return

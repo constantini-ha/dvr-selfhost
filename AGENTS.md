@@ -235,3 +235,22 @@
   playlist through a route (recordings are plain HTTP, unlike the live websocket);
   `pw-dvr-live-loading.mjs` paints the live veil by hand. A cable to the Umbrel is the likely fix for
   the bandwidth; not verified.
+- From 0.17.0 the timeline marks when a person passed (`intelbras_dvr/people`, `.person` over the
+  blocks) and two buttons jump between visits. The DVR does the detection (SMD, "Detecção
+  Inteligente"); nothing is analysed here. The CGI cannot answer it: `mediaFileFind.cgi` lists
+  continuous recordings with `Flags=Timing` only, takes `condition.DB...` and silently ignores it, and
+  answers with the whole day. The DVR's web page asks through RPC2 (`rpc.py`): `mediaFileFind.findFile`
+  with `DB: {SMDRecordFilter: {SmdType: ["smdTypeHuman"]}}`, channels 0-based there; each item is one
+  stretch of 10-60 s with `Summary.SMDRecordFilter`. `findFile` answers an error (285409284) when
+  nobody passed. `SmdDataFinder.startFind` exists on this firmware but refused every condition tried.
+- `find_people` logs in once per question, for all channels, asks, and logs out (0.2-0.8 s). A refused
+  login arms the same 300 s pause as the rest. The DVR cuts one visit into stretches a second apart, so
+  `PEOPLE_GAP` joins what is closer than 30 s. The card asks after the recordings are drawn, and an
+  error leaves the timeline as it was.
+- `configManager.getConfig` `SmartMotionDetect` says per channel whether it is on. The MHDX 1004-C
+  datasheet gives 4 channels. The DVR is wrong at times (pets, insects near the lens), more so at high
+  sensitivity: the marks are what it recorded, not a promise.
+- In the container query, rules for something styled further down need the extra `.rec >`, or the
+  later base rule wins and the wide layout breaks.
+- Read-only tools: `~/ha-work/tools/dvr_ask.py` (CGI), `dvr_rpc.py` (RPC2); test of the marks and jumps:
+  `pw-dvr-people.mjs <WxH> <installed|local> [dark]` ("local" answers the command with sample visits).

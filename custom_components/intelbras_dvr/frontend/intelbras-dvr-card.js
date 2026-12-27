@@ -44,9 +44,12 @@ const SPANS = [
   { seconds: 86400, label: "24 h", step: 14400 },
 ];
 
+// A visit is played from a little before the DVR noticed it.
+const PERSON_LEAD = 3;
+
 const STYLE = `
   /* The picture area takes the theme's colors; only full screen stays black, like a player. */
-  :host { display:block; --screen:var(--secondary-background-color, #e5e5e5);
+  :host { display:block; --person:var(--warning-color, #ffa600); --screen:var(--secondary-background-color, #e5e5e5);
     --screen-text:var(--secondary-text-color); --screen-strong:var(--primary-text-color) }
   :host(.full), :host(:fullscreen) { --screen:#000; --screen-text:rgba(255,255,255,.78);
     --screen-strong:rgba(255,255,255,.9) }
@@ -99,18 +102,21 @@ const STYLE = `
   .body { display:flex; flex-direction:column; min-height:0; flex:1 }
   .rec { background:var(--card-background-color); color:var(--primary-text-color) }
   /* Recordings are 16:9; the live substream is 3:2 and gets side bars here. */
-  .rec .grid { --chrome:430px; --aspect:1.7778 }
-  .rec.single .grid { --chrome:470px }
+  .rec .grid { --chrome:445px; --aspect:1.7778 }
+  .rec.single .grid { --chrome:485px }
   .rec .grid.live { --aspect:1.5 }
   /* Wide: the date and the transport share one row and the time sits on the timeline. */
   @container (min-width: 700px) {
-    .rec { display:grid; grid-template-columns:auto minmax(0, 1fr);
+    .rec { display:grid; grid-template-columns:auto auto auto minmax(0, 1fr);
       grid-template-rows:minmax(0, 1fr) auto auto auto;
-      grid-template-areas:"top top" "chips chips" "line line" "nav ctl" }
+      grid-template-areas:"top top top top" "chips chips chips chips" "line line line line" "nav before after ctl" }
     .rec > .wrap { grid-area:top; justify-self:stretch }
     .rec > .chips { grid-area:chips }
     .rec > .timeline { grid-area:line }
-    .rec > .now { grid-area:line; align-self:start; justify-self:center; position:relative; z-index:1;
+    .rec > .when { display:contents }
+    .rec > .when > .round { grid-area:after; align-self:center; margin-bottom:4px }
+    .rec > .when > .round:first-child { grid-area:before; margin-left:4px }
+    .rec > .when > .now { grid-area:line; align-self:start; justify-self:center; position:relative; z-index:1;
       margin-top:3px; padding:0 10px; border-radius:10px; background:var(--secondary-background-color);
       pointer-events:none }
     .rec > .nav { grid-area:nav; padding:10px 4px 14px 12px }
@@ -175,14 +181,20 @@ const STYLE = `
     white-space:nowrap; border:1px solid var(--outline-color, var(--divider-color)) }
   .pill.on { border-color:transparent; background:var(--primary-color); color:var(--text-primary-color) }
   .nav { display:flex; align-items:center; gap:6px; padding:10px 12px 0 }
-  .nav input { box-sizing:border-box; flex:1; min-width:0; max-width:190px; font:inherit; font-size:14px;
+  .nav input { box-sizing:border-box; flex:0 1 150px; min-width:0; font:inherit; font-size:14px;
     min-height:36px; padding:0 10px; border-radius:18px;
     border:1px solid var(--outline-color, var(--divider-color)); background:transparent;
     color:var(--primary-text-color); color-scheme:light dark }
   .nav input:focus-visible { outline:2px solid var(--primary-color); outline-offset:1px }
   .round { flex:none; width:36px; height:36px; border-radius:50% }
   .nav .gap { flex:1 }
-  .now { padding:10px 12px 2px; text-align:center; font-size:15px; font-weight:500;
+  .when { display:grid; grid-template-columns:44px minmax(0, 1fr) 44px; align-items:center; padding:5px 12px 3px }
+  .when > .now { grid-column:2; grid-row:1 }
+  .when > .round { grid-column:3; grid-row:1; width:44px; height:40px; border-radius:20px; color:var(--person);
+    --mdc-icon-size:24px }
+  .when > .round:first-child { grid-column:1 }
+  .when > .round[aria-disabled=true] { opacity:.35 }
+  .now { padding:4px 0; text-align:center; font-size:15px; font-weight:500;
     font-variant-numeric:tabular-nums; color:var(--secondary-text-color) }
   .timeline { position:relative; margin:0 0 2px; overflow:hidden; contain:inline-size;
     background:var(--secondary-background-color) }
@@ -194,6 +206,7 @@ const STYLE = `
   .track { position:relative; height:108px }
   .block { position:absolute; top:26px; height:40px; min-width:2px; border-radius:20px;
     background:var(--primary-color); opacity:.9 }
+  .person { position:absolute; top:26px; height:40px; min-width:4px; border-radius:2px; background:var(--person) }
   .tick { position:absolute; bottom:0; height:30px; padding:0 0 4px 5px; display:flex;
     align-items:flex-end; font-size:11px; font-variant-numeric:tabular-nums; white-space:nowrap;
     color:var(--secondary-text-color); border-left:1px solid var(--divider-color) }
@@ -250,7 +263,8 @@ class IntelbrasDvrCard extends HTMLElement {
     this.attachShadow({ mode: "open" });
     this._view = null;
     this._streams = [];
-    this._rec = { channel: 1, day: null, ranges: null, span: 3600, at: null, cursor: null, rate: 1 };
+    this._rec = { channel: 1, day: null, ranges: null, people: null, peopleOn: null, span: 3600,
+      at: null, cursor: null, rate: 1 };
     // The grid with its timeline open: the other channels follow the one in `_rec`.
     this._all = false;
     this._others = [];
@@ -808,7 +822,7 @@ class IntelbrasDvrCard extends HTMLElement {
 
   async _loadDay(change = {}) {
     this._stop();
-    Object.assign(this._rec, change, { ranges: null, error: null, cursor: null });
+    Object.assign(this._rec, change, { ranges: null, people: null, error: null, cursor: null });
     this._render();
     this._startTick();
     const asked = `${this._rec.channel}|${this._rec.day}`;
@@ -834,6 +848,49 @@ class IntelbrasDvrCard extends HTMLElement {
     // Another day opens on its first recording; today opens live, at the present.
     if (!this._isToday() && this._rec.ranges.length) this._rec.cursor = this._rec.ranges[0][0];
     this._render();
+    this._loadPeople();
+  }
+
+  // The DVR's own detection; asked on its own so the recordings never wait for it.
+  async _loadPeople() {
+    const rec = this._rec;
+    const key = () => `${rec.channel}|${rec.day}|${this._all}`;
+    const asked = key();
+    try {
+      const answer = await this._hass.callWS({
+        type: "intelbras_dvr/people",
+        channels: this._all ? this._allChannels() : [rec.channel],
+        ...(rec.day ? { day: rec.day } : {}),
+        ...(rec.entry ? { entry_id: rec.entry } : {}),
+      });
+      if (asked !== key()) return;
+      Object.assign(rec, { people: answer.ranges, peopleOn: answer.enabled });
+      if (!this._parts) return;
+      this._drawBlocks();
+      this._syncControls();
+    } catch (_) { /* the timeline works without it */ }
+  }
+
+  // Where to play the visit before or after the moment shown; one under way counts as before.
+  _person(step) {
+    const second = this._shownSecond();
+    const starts = (this._rec.people || []).map(([from]) => Math.max(0, from - PERSON_LEAD));
+    return step > 0 ? starts.find((at) => at > second + 1) : starts.filter((at) => at < second - 4).pop();
+  }
+
+  _jumpPerson(step) {
+    const { people, peopleOn } = this._rec;
+    const at = this._person(step);
+    if (at != null) {
+      this._seeking = false;
+      this._playAt(at);
+    } else if (!people) {
+      this._toast(this._t("people_waiting"));
+    } else if (!people.length && peopleOn === false) {
+      this._toast(this._t("people_off"));
+    } else {
+      this._toast(this._t(step > 0 ? "people_none_after" : "people_none_before"));
+    }
   }
 
   // Each channel has its own gaps, and its video time has to be read against them.
@@ -1542,6 +1599,7 @@ class IntelbrasDvrCard extends HTMLElement {
       this._rec.ranges = answer.ranges;
       this._rec.today = answer.today;
       this._drawBlocks();
+      this._loadPeople();
     } catch (_) { /* the next round tries again */ }
   }
 
@@ -1582,6 +1640,12 @@ class IntelbrasDvrCard extends HTMLElement {
       ? this._t("loading")
       : clock(second != null ? second : this._shownSecond());
     parts.live.classList.toggle("on", this._isLive());
+    // A DVR without the detection has nothing to jump to.
+    const unknown = rec.people && !rec.people.length && rec.peopleOn == null;
+    for (const [button, step] of [[parts.before, -1], [parts.after, 1]]) {
+      button.hidden = !!unknown;
+      button.setAttribute("aria-disabled", String(this._person(step) == null));
+    }
     parts.pause.disabled = rec.at == null;
     parts.pause.querySelector("ha-icon").setAttribute("icon", rec.paused ? "mdi:play" : "mdi:pause");
     parts.pause.title = this._t(rec.paused ? "play" : "pause");
@@ -1612,14 +1676,15 @@ class IntelbrasDvrCard extends HTMLElement {
 
   _drawBlocks() {
     const { track } = this._parts;
-    for (const old of track.querySelectorAll(".block")) old.remove();
-    for (const [from, to] of this._rec.ranges || []) {
-      const block = document.createElement("div");
-      block.className = "block";
-      block.style.left = `${(from / DAY) * 100}%`;
-      block.style.width = `${((to - from) / DAY) * 100}%`;
-      track.prepend(block);
-    }
+    for (const old of track.querySelectorAll(".block, .person")) old.remove();
+    const strip = (ranges, className) => (ranges || []).map(([from, to]) => {
+      const node = document.createElement("div");
+      node.className = className;
+      node.style.left = `${(from / DAY) * 100}%`;
+      node.style.width = `${((to - from) / DAY) * 100}%`;
+      return node;
+    });
+    track.prepend(...strip(this._rec.ranges, "block"), ...strip(this._rec.people, "person"));
   }
 
   // Only the labels near the needle exist: at ten minutes across, a day is a very long strip.
@@ -1747,6 +1812,7 @@ class IntelbrasDvrCard extends HTMLElement {
     nav.className = "nav";
     const date = document.createElement("input");
     date.type = "date";
+    date.style.colorScheme = this._hass.themes && this._hass.themes.darkMode ? "dark" : "light";
     date.value = rec.day || "";
     date.max = rec.today || "";
     date.setAttribute("aria-label", this._t("date"));
@@ -1767,8 +1833,15 @@ class IntelbrasDvrCard extends HTMLElement {
     span.setAttribute("aria-label", span.title);
     nav.append(prev, date, next, gap, span);
 
+    const when = document.createElement("div");
+    when.className = "when";
     const now = document.createElement("div");
     now.className = "now";
+    const before = this._button("mdi:account-arrow-left", this._t("person_prev"), () => this._jumpPerson(-1),
+      { text: false, cls: "round" });
+    const after = this._button("mdi:account-arrow-right", this._t("person_next"), () => this._jumpPerson(1),
+      { text: false, cls: "round" });
+    when.append(before, now, after);
 
     const timeline = document.createElement("div");
     timeline.className = "timeline";
@@ -1809,8 +1882,8 @@ class IntelbrasDvrCard extends HTMLElement {
       this._button("mdi:fast-forward-60", this._t("fwd_1m"), () => jump(60), { text: false, cls: "round" }),
       right);
 
-    box.append(...(this._all ? [] : [chips]), nav, now, timeline, transport);
-    this._parts = { cell, now, scroll, track, span, pause, live, rate };
+    box.append(...(this._all ? [] : [chips]), nav, when, timeline, transport);
+    this._parts = { cell, now, before, after, scroll, track, span, pause, live, rate };
     this._ticksKey = null;
     this._seeking = false;
     this._wireScroll(scroll);

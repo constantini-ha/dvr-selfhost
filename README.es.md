@@ -75,6 +75,13 @@ tramos grabados aparecen pintados en ella. Cambia la escala (10 min, 1 h, 6 h,
 24 h), pausa, salta un minuto, elige otro día y toca **En vivo** para volver al
 presente. Una grabación puede ir a 2x, 4x u 8x.
 
+El paso de personas también aparece marcado en la línea de tiempo, y los dos
+botones de persona saltan al paso anterior o al siguiente. Quien encuentra a las
+personas es el propio DVR; Home Assistant solo le pregunta los horarios, así que no
+carga su máquina. Funciona en las cámaras con la detección inteligente de personas
+activada en el DVR (Inteligencia Artificial, Detección Inteligente), en los días
+grabados con ella activada.
+
 Home Assistant convierte las grabaciones a H.264 mientras las ves, por eso
 funcionan en cualquier navegador y en el iPhone. Eso usa el procesador de la
 máquina de Home Assistant mientras haya una grabación en reproducción.

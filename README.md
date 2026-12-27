@@ -73,6 +73,12 @@ painted on it. Change the scale (10 min, 1 h, 6 h, 24 h), pause, jump a minute,
 pick another day, and press **Live** to return to the present. A recording can
 run at 2x, 4x or 8x.
 
+When a person passed is marked on the timeline too, and the two person buttons
+jump to the visit before or after. The DVR finds the people by itself and Home
+Assistant only asks it for the times, so this costs the Home Assistant machine
+nothing. It works for the cameras that have smart detection of people turned on
+in the DVR (Artificial intelligence, Smart detection), on the days recorded with it on.
+
 Recordings are converted to H.264 by Home Assistant while you watch, so they
 play in every browser and on the iPhone. That uses the processor of the machine
 running Home Assistant for as long as a recording is playing.

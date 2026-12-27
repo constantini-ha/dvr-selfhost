@@ -22,6 +22,7 @@ from .const import (
     RTSP_PLAYBACK_PATH,
     SNAPSHOT_CGI,
 )
+from .rpc import RpcError, RpcRefused, RpcSession
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -33,6 +34,8 @@ _ITEM_RE = re.compile(r"^items\[(\d+)\]\.([A-Za-z]+)(?:\[\d+\])?=(.*)$")
 _FIND_TIME_FMT = "%Y-%m-%d %H:%M:%S"
 _PLAYBACK_TIME_FMT = "%Y_%m_%d_%H_%M_%S"
 _FIND_PAGE_SIZE = 100
+_FIND_MAX_PAGES = 50
+_SMD_HUMAN = "smdTypeHuman"
 
 
 class RecordingsError(Exception):
@@ -77,6 +80,7 @@ class IntelbrasClient:
         self.password = password
         self.http_port = http_port
         self._lockout_until = 0.0
+        self._rpc_lock = asyncio.Lock()
 
     @property
     def base(self) -> str:
@@ -206,6 +210,91 @@ class IntelbrasClient:
                         pass
         recordings.sort(key=lambda r: r.start)
         return recordings
+
+    async def find_people(
+        self, channels: Iterable[int], start: datetime, end: datetime
+    ) -> tuple[list[tuple[datetime, datetime]], Optional[bool]]:
+        """When people passed, from the DVR's own smart detection index.
+
+        Channels are 1-based. The second value says whether the detection is on for any
+        of them; None means the DVR has no such detection.
+        """
+        loop = asyncio.get_running_loop()
+        found: list[tuple[datetime, datetime]] = []
+        async with self._rpc_lock:
+            if loop.time() < self._lockout_until:
+                raise RecordingsError("DVR login paused after a refusal")
+            try:
+                async with RpcSession(self.base, self.username, self.password) as rpc:
+                    enabled = await self._people_enabled(rpc, channels)
+                    if enabled is None:
+                        return [], None
+                    for channel in channels:
+                        found.extend(await self._find_people(rpc, channel, start, end))
+            except RpcRefused as err:
+                self._lockout_until = loop.time() + LOGIN_LOCKOUT_BACKOFF
+                raise RecordingsError(str(err)) from err
+            except RpcError as err:
+                raise RecordingsError(str(err)) from err
+        return sorted(found), enabled
+
+    @staticmethod
+    async def _people_enabled(rpc: RpcSession, channels: Iterable[int]) -> Optional[bool]:
+        answer = await rpc.call("configManager.getConfig", {"name": "SmartMotionDetect"})
+        table = (answer.get("params") or {}).get("table")
+        if not answer.get("result") or not isinstance(table, list) or not table:
+            return None
+        return any(
+            table[channel - 1].get("Enable")
+            and (table[channel - 1].get("ObjectTypes") or {}).get("Human")
+            for channel in channels
+            if channel <= len(table) and isinstance(table[channel - 1], dict)
+        )
+
+    @staticmethod
+    async def _find_people(
+        rpc: RpcSession, channel: int, start: datetime, end: datetime
+    ) -> list[tuple[datetime, datetime]]:
+        finder = (await rpc.call("mediaFileFind.factory.create")).get("result")
+        if not finder:
+            return []
+        found: list[tuple[datetime, datetime]] = []
+        try:
+            condition = {
+                "Channel": channel - 1,
+                "StartTime": start.strftime(_FIND_TIME_FMT),
+                "EndTime": end.strftime(_FIND_TIME_FMT),
+                "Types": ["dav"],
+                "DB": {"SMDRecordFilter": {"SmdType": [_SMD_HUMAN]}},
+            }
+            # An error here is how the DVR says that nobody passed.
+            if not (await rpc.call("mediaFileFind.findFile", {"condition": condition}, finder)).get("result"):
+                return []
+            for _ in range(_FIND_MAX_PAGES):
+                page = await rpc.call("mediaFileFind.findNextFile", {"count": _FIND_PAGE_SIZE}, finder)
+                infos = (page.get("params") or {}).get("infos") or []
+                for info in infos:
+                    # A firmware that ignores the filter answers with every recording of the day.
+                    if not (info.get("Summary") or {}).get("SMDRecordFilter"):
+                        continue
+                    try:
+                        found.append(
+                            (
+                                datetime.strptime(info["StartTime"], _FIND_TIME_FMT),
+                                datetime.strptime(info["EndTime"], _FIND_TIME_FMT),
+                            )
+                        )
+                    except (KeyError, ValueError):
+                        continue
+                if len(infos) < _FIND_PAGE_SIZE:
+                    break
+        finally:
+            for method in ("mediaFileFind.close", "mediaFileFind.destroy"):
+                try:
+                    await rpc.call(method, None, finder)
+                except RpcError:
+                    pass
+        return found
 
     @staticmethod
     def _parse_find_page(text: str) -> tuple[int, list[Recording]]:
