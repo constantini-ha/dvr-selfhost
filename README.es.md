@@ -118,7 +118,8 @@ Nada que hacer. En cada ciclo la integración lee la tabla ARP local, aprende la
 MAC del DVR la primera vez y, desde entonces, busca el aparato por esa MAC —
 que sobrevive al cambio de concesión, a diferencia de la dirección. Cuando se
 mueve, la entrada se actualiza, la integración se recarga, y toda cámara
-`generic` que apuntaba a la dirección vieja pasa a apuntar a la nueva.
+`generic` que apuntaba a la dirección vieja pasa a apuntar a la nueva. Las
+cámaras de otros aparatos no se modifican.
 
 Requiere Home Assistant en la misma L2 que el DVR, con `network_mode: host` o
 en máquina física. Un contenedor en bridge no ve la tabla ARP del host.

@@ -115,7 +115,8 @@ Nothing to do. Every tick the integration reads the local ARP table, learns the
 DVR's MAC the first time, and from then on looks the device up by that MAC —
 which survives a lease change, unlike the address. When it moves, the entry is
 updated, the integration reloads, and every `generic` camera entry pointing at
-the old address is repointed at the new one.
+the old address is repointed at the new one. Cameras of other devices are left
+alone.
 
 This needs Home Assistant on the same L2 as the DVR, with `network_mode: host`
 or on bare metal. A bridged container cannot see the host's ARP table.

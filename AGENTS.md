@@ -254,3 +254,10 @@
   later base rule wins and the wide layout breaks.
 - Read-only tools: `~/ha-work/tools/dvr_ask.py` (CGI), `dvr_rpc.py` (RPC2); test of the marks and jumps:
   `pw-dvr-people.mjs <WxH> <installed|local> [dark]` ("local" answers the command with sample visits).
+- `generic` cameras belong to other devices too (issue #5: until 0.17.0 every one with `rtsp://` got the
+  DVR's address and login). `apply_helper.py` touches a URL only when its host is the DVR's current
+  or just-replaced address and its port is the DVR's; the login is written only when both URLs of the
+  camera are the DVR's. The replaced address is known only at the moment of the change and is not kept:
+  DHCP may hand it to another device later. A disabled camera stays disabled.
+- Tests: `python -m pytest tests --asyncio-mode=auto`, with `pytest-homeassistant-custom-component`
+  (the virtual environment of tuya-local has it).

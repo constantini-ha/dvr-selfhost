@@ -65,7 +65,7 @@ class IntelbrasCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def _async_update_data(self) -> dict[str, Any]:
         """Tick: tenta descobrir/seguir MAC e ajustar host se mudou."""
-        host = self.entry.data[CONF_HOST]
+        host = previous_host = self.entry.data[CONF_HOST]
         data: dict[str, Any] = self.data.copy() if self.data else {}
 
         # Aprende MAC se ainda nao tem
@@ -105,14 +105,13 @@ class IntelbrasCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 data[CONF_HOST] = new_ip
                 host = new_ip
 
-        # Sweep: câmeras generic do DVR sempre apontando para o host atual
-        # (cobre o caso do IP ter sido corrigido em outro lugar ou o DHCP
-        # ter trocado de volta entre dois ticks).
         synced = await async_sync_generic_cameras(
             self.hass,
+            self.entry,
             host,
-            self.entry.data.get(CONF_USERNAME),
-            self.entry.data.get(CONF_PASSWORD),
+            self.entry.data[CONF_USERNAME],
+            self.entry.data[CONF_PASSWORD],
+            previous_host=previous_host,
         )
         if synced:
             self.set_last_result(

@@ -118,7 +118,8 @@ Nada a fazer. A cada ciclo a integração lê a tabela ARP local, aprende o MAC 
 DVR na primeira vez e, daí em diante, procura o aparelho por esse MAC — que
 sobrevive à troca de concessão, ao contrário do endereço. Quando ele muda, a
 entrada é atualizada, a integração recarrega, e toda câmera `generic` que
-apontava para o endereço antigo passa a apontar para o novo.
+apontava para o endereço antigo passa a apontar para o novo. Câmeras de outros
+aparelhos não são alteradas.
 
 Isso exige o Home Assistant na mesma L2 do DVR, com `network_mode: host` ou em
 máquina física. Container em bridge não enxerga a tabela ARP do host.
