@@ -1,6 +1,6 @@
 {
   "domain": "intelbras_dvr",
-  "name": "Intelbras DVR",
+  "name": "DVR Selfhost",
   "codeowners": [
     "@Constantini21"
   ],
@@ -14,12 +14,12 @@
     "stream",
     "websocket_api"
   ],
-  "documentation": "https://github.com/constantini-ha/intelbras_dvr",
+  "documentation": "https://github.com/constantini-ha/dvr-selfhost",
   "integration_type": "device",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/constantini-ha/intelbras_dvr/issues",
+  "issue_tracker": "https://github.com/constantini-ha/dvr-selfhost/issues",
   "requirements": [
     "httpx>=0.24"
   ],
-  "version": "0.17.2"
+  "version": "0.18.0"
 }

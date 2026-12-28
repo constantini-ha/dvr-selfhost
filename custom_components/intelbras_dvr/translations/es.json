@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Intelbras DVR",
+        "title": "DVR Selfhost",
         "description": "Introduce los datos del DVR. Las credenciales se validan con una captura.",
         "data": {
           "host": "IP",

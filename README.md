@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="custom_components/intelbras_dvr/brand/logo.png" width="240" alt="">
+  <img src="custom_components/intelbras_dvr/brand/logo.png" width="128" alt="">
 </p>
 
-<h1 align="center">Intelbras DVR</h1>
+<h1 align="center">DVR Selfhost</h1>
 
 <p align="center">
   Your Intelbras and Dahua DVR in Home Assistant: live channels, recordings in<br>
@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/constantini-ha/intelbras_dvr/releases"><img src="https://img.shields.io/github/v/release/constantini-ha/intelbras_dvr?style=flat-square&color=41BDF5" alt="release"></a>
+  <a href="https://github.com/constantini-ha/dvr-selfhost/releases"><img src="https://img.shields.io/github/v/release/constantini-ha/dvr-selfhost?style=flat-square&color=41BDF5" alt="release"></a>
   <img src="https://img.shields.io/badge/Home_Assistant-2024.1+-41BDF5?style=flat-square" alt="Home Assistant">
   <img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="MIT">
 </p>
@@ -31,7 +31,7 @@
   DVR ──┬── live      one camera entity per channel
         │             HTTP snapshot (digest) + RTSP stream
         │
-        ├── recordings  Media → Intelbras DVR → channel → day → segment
+        ├── recordings  Media → DVR Selfhost → channel → day → segment
         │               RTSP playback, turned into HLS by Home Assistant
         │
         └── itself      tracked by MAC, so a new IP is followed on its own
@@ -55,7 +55,7 @@ the app closed or sent to the background).
 Pinch a camera to zoom in (up to 4x), drag to look around and double tap to go
 back; with a mouse, ctrl + wheel, drag and double click.
 
-The same view is a dashboard card. Pick **Intelbras DVR cameras** in the card
+The same view is a dashboard card. Pick **DVR Selfhost cameras** in the card
 picker, or write it by hand:
 
 ```yaml
@@ -89,8 +89,8 @@ Portuguese and Spanish, following Home Assistant.
 ## Installation
 
 1. **HACS** (or Marketplace from 2026.11) → ⋮ → **Custom repositories**
-2. URL `https://github.com/constantini-ha/intelbras_dvr`, category *Integration*
-3. Install, restart, then **Settings → Devices & services → Add integration → Intelbras DVR**
+2. URL `https://github.com/constantini-ha/dvr-selfhost`, category *Integration*
+3. Install, restart, then **Settings → Devices & services → Add integration → DVR Selfhost**
 
 Manually: copy `custom_components/intelbras_dvr/` into your `config/custom_components/`.
 

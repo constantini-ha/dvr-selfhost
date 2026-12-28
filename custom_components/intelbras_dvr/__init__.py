@@ -68,7 +68,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
             persistent_notification.async_create(
                 hass,
                 outcome.message,
-                title="DVR Intelbras",
+                title="DVR Selfhost",
                 notification_id="intelbras_dvr_apply",
             )
             raise HomeAssistantError(f"Login falhou: {outcome.message}")
@@ -77,7 +77,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
             hass,
             outcome.message
             + (" — câmeras recarregadas" if outcome.generic_updated else ""),
-            title="DVR Intelbras",
+            title="DVR Selfhost",
             notification_id="intelbras_dvr_apply",
         )
 

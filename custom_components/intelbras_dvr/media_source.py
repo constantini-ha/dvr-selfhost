@@ -41,7 +41,7 @@ async def async_get_media_source(hass: HomeAssistant) -> "IntelbrasMediaSource":
 class IntelbrasMediaSource(MediaSource):
     """Gravações do DVR: canais → dias → horas → trechos."""
 
-    name = "Intelbras DVR"
+    name = "DVR Selfhost"
 
     def __init__(self, hass: HomeAssistant) -> None:
         super().__init__(DOMAIN)
@@ -112,7 +112,7 @@ class IntelbrasMediaSource(MediaSource):
             identifier=None,
             media_class=MediaClass.DIRECTORY,
             media_content_type="",
-            title="Intelbras DVR",
+            title="DVR Selfhost",
             can_play=False,
             can_expand=True,
             children_media_class=MediaClass.DIRECTORY,

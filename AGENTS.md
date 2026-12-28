@@ -1,5 +1,9 @@
 # Notes for whoever works on this integration
 
+- The name is DVR Selfhost from 0.18.0 (it was Intelbras DVR, with the maker's own logo). Only what people
+  read changed: the domain, the folder, the service, the websocket commands, the page address and
+  `custom:intelbras-dvr-card` stay `intelbras_dvr`, or every install would have to be set up again.
+- The logo is `brand/icon.svg`; the four PNGs next to it are drawn from it at 256 and 512.
 - User-visible text ships in three languages: `translations/{en,pt-BR,es}.json`
   for the config flow and `frontend/i18n.js` for the panel and the card. Release
   notes too.
