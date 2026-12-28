@@ -147,9 +147,6 @@ The `last_apply_result` sensor reports what happened: `OK:`, `FAIL:` or `AUTO:`.
   on disk does not matter.
 - **Browse window.** The last 7 days, usually in 30-minute blocks.
 
-For a dashboard, [advanced-camera-card](https://github.com/dermotduffy/advanced-camera-card)
-accepts `folders:` pointing at `media-source://intelbras_dvr`.
-
 ## License
 
 [MIT](LICENSE).

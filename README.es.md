@@ -151,9 +151,6 @@ Home Assistant. El sensor `last_apply_result` cuenta qué pasó: `OK:`, `FAIL:` 
   convierten, así que el códec del disco no importa.
 - **Ventana de navegación.** Los últimos 7 días, normalmente en bloques de 30 minutos.
 
-Para el panel, [advanced-camera-card](https://github.com/dermotduffy/advanced-camera-card)
-acepta `folders:` apuntando a `media-source://intelbras_dvr`.
-
 ## Licencia
 
 [MIT](LICENSE).

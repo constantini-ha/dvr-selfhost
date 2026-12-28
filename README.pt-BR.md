@@ -151,9 +151,6 @@ Home Assistant. O sensor `last_apply_result` conta o que aconteceu: `OK:`,
   codec gravado no disco não importa.
 - **Janela de navegação.** Os últimos 7 dias, normalmente em blocos de 30 minutos.
 
-Para o painel, o [advanced-camera-card](https://github.com/dermotduffy/advanced-camera-card)
-aceita `folders:` apontando para `media-source://intelbras_dvr`.
-
 ## Licença
 
 [MIT](LICENSE).
