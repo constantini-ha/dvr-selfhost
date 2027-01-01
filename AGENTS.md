@@ -258,6 +258,22 @@
   later base rule wins and the wide layout breaks.
 - Read-only tools: `~/ha-work/tools/dvr_ask.py` (CGI), `dvr_rpc.py` (RPC2); test of the marks and jumps:
   `pw-dvr-people.mjs <WxH> <installed|local> [dark]` ("local" answers the command with sample visits).
+- From 0.19.0 `alerts.py` tells the phones when a person shows up. The DVR pushes it:
+  `eventManager.cgi?action=attach&codes=[SmartMotionHuman]&heartbeat=5` keeps one connection open and says
+  `Code=SmartMotionHuman;action=Start;index=N` (0-based) at once, `Stop` when the person leaves. It is
+  open only while some camera is turned on; 30 s without a heartbeat means a dead line. `VideoMotion`
+  comes as well when asked for, and only its `Stop` was seen with smart detection on.
+- Choices live in `.storage/intelbras_dvr.alerts.<entry_id>`, not in the entry's options: the options
+  flow replaces all options and every change reloads the entry. `phones: null` means every phone.
+- The photo is one frame of the main stream (3-5 s, 0.2 s of processor): `snapshot.cgi` here is always
+  352x240, whatever `subtype` says, and is only the fallback. Photos stay in memory (`PHOTOS_KEPT`) behind a
+  login: both apps send the user's login when the `image` address is relative.
+- A street camera sees hundreds of people a day, so every camera has hours and a minimum pause.
+- A tapped notice opens `/intelbras-dvr?channel=N&day=YYYY-MM-DD&at=SECOND`; the panel reads it once and
+  cleans the address (`_goTo`), and the card's `showMoment` plays it. Without `day` and `at` it is live.
+- Tests: `tests/test_alerts.py`; `~/ha-work/tools/pw-dvr-alerts.mjs <WxH> <installed|local> [dark]` (saving and
+  testing are answered by the script, nothing is stored or sent); `dvr_alerts_live.py <seconds>` and
+  `dvr_events.py <seconds> [codes]` listen to the real DVR and send nothing.
 - `generic` cameras belong to other devices too (issue #5: until 0.17.0 every one with `rtsp://` got the
   DVR's address and login). `apply_helper.py` touches a URL only when its host is the DVR's current
   or just-replaced address and its port is the DVR's; the login is written only when both URLs of the

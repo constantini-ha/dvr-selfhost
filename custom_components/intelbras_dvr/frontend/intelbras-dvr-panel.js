@@ -1,5 +1,6 @@
 import { t } from "./i18n.js";
 import "./intelbras-dvr-card.js";
+import "./intelbras-dvr-alerts.js";
 
 const PLATFORM = "intelbras_dvr";
 
@@ -9,6 +10,8 @@ const STYLE = `
   .top { position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:8px;
     height:var(--header-height, 56px); padding:0 12px; box-sizing:border-box;
     background:var(--app-header-background-color, var(--primary-color));
+    -webkit-backdrop-filter:var(--app-header-backdrop-filter, none);
+    backdrop-filter:var(--app-header-backdrop-filter, none);
     color:var(--app-header-text-color, #fff) }
   .top h1 { flex:1; margin:0; font-size:20px; font-weight:400; white-space:nowrap;
     overflow:hidden; text-overflow:ellipsis }
@@ -46,19 +49,43 @@ class IntelbrasDvrPanel extends HTMLElement {
     super();
     this.attachShadow({ mode: "open" });
     this._settings = false;
+    this._alerts = false;
     this._form = { host: "", username: "admin", password: "" };
   }
 
   set hass(hass) {
     const first = !this._hass;
     this._hass = hass;
-    if (first) this._render();
+    if (first) {
+      this._render();
+      this._goTo();
+    }
     const menu = this.shadowRoot.querySelector("ha-menu-button");
     if (menu) menu.hass = hass;
     const card = this.shadowRoot.querySelector("intelbras-dvr-card");
     if (card) card.hass = hass;
     const last = this.shadowRoot.querySelector(".last");
     if (last) last.textContent = this._lastResult();
+  }
+
+  connectedCallback() {
+    this._onLocation = () => this._goTo();
+    window.addEventListener("location-changed", this._onLocation);
+    this._goTo();
+  }
+
+  disconnectedCallback() {
+    window.removeEventListener("location-changed", this._onLocation);
+  }
+
+  // A tapped notice lands here: one camera, live or at the moment the person showed up.
+  _goTo() {
+    const card = this.shadowRoot.querySelector("intelbras-dvr-card");
+    const asked = new URLSearchParams(location.search);
+    const channel = Number(asked.get("channel"));
+    if (!card || !channel) return;
+    history.replaceState(history.state, "", location.pathname);
+    card.showMoment(channel, asked.get("day"), asked.has("at") ? Number(asked.get("at")) : null);
   }
 
   set narrow(value) {
@@ -158,8 +185,15 @@ class IntelbrasDvrPanel extends HTMLElement {
       top.append(
         this._topButton("mdi:view-dashboard-outline", this._t("add_to_dashboard"),
           () => this._toDashboard()),
+        this._topButton("mdi:bell-outline", this._t("alerts"), () => {
+          this._alerts = !this._alerts;
+          this._settings = false;
+          this._flash = null;
+          this._render();
+        }, true),
         this._topButton("mdi:cog-outline", this._t("settings"), () => {
           this._settings = !this._settings;
+          this._alerts = false;
           if (this._settings && !this._form.host) this._form.host = this._host();
           this._flash = null;
           this._render();
@@ -168,18 +202,41 @@ class IntelbrasDvrPanel extends HTMLElement {
     }
 
     const main = document.createElement("main");
-    if (this._flash) {
-      const flash = document.createElement("div");
-      flash.className = this._flash.bad ? "flash bad" : "flash";
-      flash.setAttribute("role", "status");
-      flash.textContent = this._flash.text;
-      main.append(flash);
-    }
+    if (this._flash) main.append(this._flashNode());
+    if (this._alerts && admin) main.append(this._alertsForm());
     if (this._settings && admin) main.append(this._settingsForm());
     if (!card._config) card.setConfig({ columns: 2, default_view: "timeline" });
     card.hass = this._hass;
     main.append(card);
     root.append(style, top, main);
+  }
+
+  _flashNode() {
+    const flash = document.createElement("div");
+    flash.className = this._flash.bad ? "flash bad" : "flash";
+    flash.setAttribute("role", "status");
+    flash.textContent = this._flash.text;
+    return flash;
+  }
+
+  _alertsForm() {
+    const form = document.createElement("intelbras-dvr-alerts");
+    form.addEventListener("alerts-told", (ev) => {
+      const { text, bad, done } = ev.detail;
+      this._flash = text ? { text, bad } : null;
+      if (done) {
+        this._alerts = false;
+        this._render();
+        return;
+      }
+      // Only the message changes: what is being filled in stays.
+      const old = this.shadowRoot.querySelector(".flash");
+      if (old) old.remove();
+      if (this._flash) form.before(this._flashNode());
+      this.shadowRoot.querySelector(".flash")?.scrollIntoView({ block: "center" });
+    });
+    form.hass = this._hass;
+    return form;
   }
 
   _settingsForm() {

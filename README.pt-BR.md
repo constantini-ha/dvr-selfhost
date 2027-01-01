@@ -82,6 +82,11 @@ pesa na máquina dele. Funciona nas câmeras com a detecção inteligente de pes
 ligada no DVR (Inteligência Artificial, Detecção Inteligente), nos dias gravados com
 ela ligada.
 
+O sino no alto da página manda um aviso com foto para o celular quando aparece uma
+pessoa. Ligue as câmeras que quiser e, em cada uma, o horário e o intervalo mínimo
+entre avisos; depois escolha os celulares, que precisam do app do Home Assistant.
+Tocar no aviso abre a gravação daquele momento. Usa a mesma detecção do DVR.
+
 As gravações são convertidas para H.264 pelo Home Assistant enquanto você
 assiste, por isso tocam em qualquer navegador e no iPhone. Isso usa o
 processador da máquina do Home Assistant enquanto uma gravação estiver tocando.

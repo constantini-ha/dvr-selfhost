@@ -76,7 +76,7 @@ class PlaybackError(Exception):
     """The recording could not be started."""
 
 
-def _ffmpeg(hass: HomeAssistant) -> str:
+def ffmpeg_binary(hass: HomeAssistant) -> str:
     try:
         from homeassistant.components.ffmpeg import get_ffmpeg_manager
 
@@ -128,7 +128,7 @@ class Playback:
             tempfile.mkdtemp, None, f"{DOMAIN}_"
         )
         self._proc = await asyncio.create_subprocess_exec(
-            _ffmpeg(self.hass),
+            ffmpeg_binary(self.hass),
             "-hide_banner", "-loglevel", "error", "-nostdin",
             # Fast playback decodes several times the frames; skipping the deblocking halves that cost.
             *(("-skip_loop_filter", "all") if self.speed > 1 else ()),
@@ -260,7 +260,7 @@ class LiveHd(Playback):
             tempfile.mkdtemp, None, f"{DOMAIN}_"
         )
         self._proc = await asyncio.create_subprocess_exec(
-            _ffmpeg(self.hass),
+            ffmpeg_binary(self.hass),
             "-hide_banner", "-loglevel", "error", "-nostdin",
             "-rtsp_transport", "tcp", "-timeout", "10000000", "-i", self.source,
             "-an", "-vf", f"fps={LIVE_FPS},scale={LIVE_SIZE}",

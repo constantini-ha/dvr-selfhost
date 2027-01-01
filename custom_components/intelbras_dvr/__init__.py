@@ -12,9 +12,11 @@ from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import HomeAssistantError
 import homeassistant.helpers.config_validation as cv
 
+from .alerts import PersonAlerts, async_remove_alerts
 from .apply_helper import apply_credentials
 from .const import (
     CONF_HTTP_PORT,
+    DATA_ALERTS,
     DATA_COORDINATOR,
     DEFAULT_HTTP_PORT,
     DOMAIN,
@@ -109,6 +111,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data[DOMAIN][entry.entry_id]["client"] = client
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    alerts = PersonAlerts(hass, entry, client)
+    await alerts.async_start()
+    hass.data[DOMAIN][entry.entry_id][DATA_ALERTS] = alerts
+    entry.async_on_unload(alerts.async_stop)
     entry.async_on_unload(entry.add_update_listener(_update_listener))
     return True
 
@@ -118,6 +125,10 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if ok:
         hass.data[DOMAIN].pop(entry.entry_id, None)
     return ok
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    await async_remove_alerts(hass, entry.entry_id)
 
 
 async def _update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:

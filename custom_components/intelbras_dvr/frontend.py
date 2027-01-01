@@ -14,6 +14,7 @@ from homeassistant.loader import async_get_integration
 
 from homeassistant.util import dt as dt_util
 
+from .alerts import async_setup_alerts
 from .const import CONF_CHANNELS, DEFAULT_CHANNELS, DOMAIN
 from .dvr import RecordingsError
 from .playback import async_setup_playback, loaded_entry
@@ -50,6 +51,7 @@ async def async_setup_frontend(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, websocket_recordings)
     websocket_api.async_register_command(hass, websocket_people)
     async_setup_playback(hass)
+    async_setup_alerts(hass)
 
     language = (hass.config.language or "en").split("-")[0]
     await panel_custom.async_register_panel(

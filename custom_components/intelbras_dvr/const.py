@@ -22,6 +22,7 @@ DEFAULT_SCAN_INTERVAL = 300  # segundos
 # CGI paths (compatível Intelbras/Dahua)
 SNAPSHOT_CGI = "/cgi-bin/snapshot.cgi?channel={channel}"
 MEDIAFILEFIND_CGI = "/cgi-bin/mediaFileFind.cgi"
+EVENTS_CGI = "/cgi-bin/eventManager.cgi?action=attach&codes=[SmartMotionHuman]&heartbeat=5"
 RTSP_PATH = "/cam/realmonitor?channel={channel}&subtype={subtype}"
 # The main stream: full resolution, often H.265 and 1080N (half width).
 MAIN_SUBTYPE = 0
@@ -36,6 +37,7 @@ HLS_MIME = "application/x-mpegURL"
 DATA_COORDINATOR = "coordinator"
 DATA_LAST_RESULT = "last_result"
 DATA_MAC = "mac"
+DATA_ALERTS = "alerts"
 
 # Backoff por bloqueio (após 401)
 LOGIN_LOCKOUT_BACKOFF = 300  # 5 min

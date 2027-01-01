@@ -79,6 +79,11 @@ Assistant only asks it for the times, so this costs the Home Assistant machine
 nothing. It works for the cameras that have smart detection of people turned on
 in the DVR (Artificial intelligence, Smart detection), on the days recorded with it on.
 
+The bell at the top of the page sends a notice with a photo to the phone when a
+person shows up. Turn on the cameras you want and, for each one, the hours and how
+often at most; then pick the phones, which need the Home Assistant app. Tapping the
+notice plays the recording of that moment. It uses the same detection of the DVR.
+
 Recordings are converted to H.264 by Home Assistant while you watch, so they
 play in every browser and on the iPhone. That uses the processor of the machine
 running Home Assistant for as long as a recording is playing.

@@ -9,7 +9,7 @@ import time
 import urllib.parse
 from dataclasses import dataclass, field
 from datetime import datetime
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from typing import Optional
 
 import httpx
@@ -17,6 +17,7 @@ import httpx
 from .const import (
     DEFAULT_HTTP_PORT,
     DEFAULT_RTSP_PORT,
+    EVENTS_CGI,
     LOGIN_LOCKOUT_BACKOFF,
     MEDIAFILEFIND_CGI,
     RTSP_PLAYBACK_PATH,
@@ -36,10 +37,17 @@ _PLAYBACK_TIME_FMT = "%Y_%m_%d_%H_%M_%S"
 _FIND_PAGE_SIZE = 100
 _FIND_MAX_PAGES = 50
 _SMD_HUMAN = "smdTypeHuman"
+_PERSON_RE = re.compile(r"^Code=SmartMotionHuman;action=(?:Start|Pulse);index=(\d+)")
+# The DVR is asked for a heartbeat every 5 s; this long without one means the line is dead.
+_EVENT_SILENCE = 30
 
 
 class RecordingsError(Exception):
     """Falha na consulta de gravações do DVR."""
+
+
+class EventsError(Exception):
+    """The DVR's live events stopped or could not be opened."""
 
 
 @dataclass
@@ -237,6 +245,35 @@ class IntelbrasClient:
             except RpcError as err:
                 raise RecordingsError(str(err)) from err
         return sorted(found), enabled
+
+    async def watch_people(
+        self, on_ready: Callable[[], None], on_person: Callable[[int], None]
+    ) -> None:
+        """Call `on_person(channel)` as the DVR sees each person arrive; ends only with an error."""
+        loop = asyncio.get_running_loop()
+        if loop.time() < self._lockout_until:
+            raise EventsError("DVR login paused after a refusal")
+        try:
+            async with (
+                httpx.AsyncClient(
+                    timeout=httpx.Timeout(15, read=_EVENT_SILENCE),
+                    auth=httpx.DigestAuth(self.username, self.password),
+                    verify=False,
+                ) as cli,
+                cli.stream("GET", self.base + EVENTS_CGI) as resp,
+            ):
+                if resp.status_code == 401:
+                    self._lockout_until = loop.time() + LOGIN_LOCKOUT_BACKOFF
+                    raise EventsError("DVR login refused")
+                if resp.status_code != 200:
+                    raise EventsError(f"HTTP {resp.status_code}")
+                on_ready()
+                async for line in resp.aiter_lines():
+                    if found := _PERSON_RE.match(line.strip()):
+                        on_person(int(found.group(1)) + 1)
+        except httpx.HTTPError as err:
+            raise EventsError(f"{type(err).__name__} {err}".strip()) from err
+        raise EventsError("the DVR closed the connection")
 
     @staticmethod
     async def _people_enabled(rpc: RpcSession, channels: Iterable[int]) -> Optional[bool]:

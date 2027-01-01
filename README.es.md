@@ -82,6 +82,12 @@ carga su máquina. Funciona en las cámaras con la detección inteligente de per
 activada en el DVR (Inteligencia Artificial, Detección Inteligente), en los días
 grabados con ella activada.
 
+La campana en lo alto de la página envía un aviso con foto al celular cuando aparece
+una persona. Activa las cámaras que quieras y, en cada una, el horario y el intervalo
+mínimo entre avisos; luego elige los celulares, que necesitan la app de Home
+Assistant. Tocar el aviso abre la grabación de ese momento. Usa la misma detección
+del DVR.
+
 Home Assistant convierte las grabaciones a H.264 mientras las ves, por eso
 funcionan en cualquier navegador y en el iPhone. Eso usa el procesador de la
 máquina de Home Assistant mientras haya una grabación en reproducción.

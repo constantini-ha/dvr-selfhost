@@ -436,6 +436,18 @@ class IntelbrasDvrCard extends HTMLElement {
     this._toggleFull();
   }
 
+  // One camera alone, live, or playing from a second of a day.
+  async showMoment(channel, day, second) {
+    this._view = "rec";
+    this._all = false;
+    this._solo = null;
+    this._soloFull = false;
+    await this._loadDay({ channel, day: second == null ? null : day });
+    const rec = this._rec;
+    const moved = this._view !== "rec" || this._all || rec.channel !== channel || rec.day !== day;
+    if (second != null && !rec.error && !moved) this._playAt(second);
+  }
+
   _close() {
     this._fromTap = false;
     this._show("live");
