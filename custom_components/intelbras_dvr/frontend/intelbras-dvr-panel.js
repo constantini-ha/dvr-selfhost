@@ -101,8 +101,8 @@ class IntelbrasDvrPanel extends HTMLElement {
   _host() {
     const registry = this._hass.entities || {};
     const camera = Object.values(registry).find(
-      (e) => e.platform === PLATFORM && e.entity_id.startsWith("camera."));
-    const device = camera && (this._hass.devices || {})[camera.device_id];
+      (e) => (e.pl || e.platform) === PLATFORM && e.ei && e.ei.startsWith("camera."));
+    const device = camera && (this._hass.devices || {})[(camera.di || camera.device_id)];
     const url = device && device.configuration_url;
     return url ? url.replace(/^https?:\/\//, "").replace(/\/.*$/, "") : "";
   }
@@ -110,8 +110,8 @@ class IntelbrasDvrPanel extends HTMLElement {
   _lastResult() {
     const registry = this._hass.entities || {};
     const sensor = Object.values(registry).find(
-      (e) => e.platform === PLATFORM && e.entity_id.startsWith("sensor."));
-    const state = sensor && this._hass.states[sensor.entity_id];
+      (e) => (e.pl || e.platform) === PLATFORM && e.ei && e.ei.startsWith("sensor."));
+    const state = sensor && this._hass.states[(sensor.ei || sensor.entity_id)];
     return state ? `${this._t("last_result")}: ${state.state}` : "";
   }
 

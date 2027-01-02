@@ -252,6 +252,7 @@ class IntelbrasDvrCard extends HTMLElement {
       schema: [
         { name: "title", selector: { text: {} } },
         { name: "columns", selector: { number: { min: 1, max: 4, mode: "box" } } },
+        { name: "show_names", selector: { boolean: {} } },
         { name: "entities", selector: { entity: { multiple: true, filter: { domain: "camera" } } } },
       ],
       computeLabel: (field) => tn(`field_${field.name}`),
@@ -281,7 +282,7 @@ class IntelbrasDvrCard extends HTMLElement {
   }
 
   setConfig(config) {
-    this._config = { columns: 2, ...config };
+    this._config = { columns: 2, show_names: true, ...config };
     if (!this._view) this._view = this._config.default_view === "timeline" ? "rec" : "live";
     if (this._hass) this._start();
   }
@@ -354,9 +355,9 @@ class IntelbrasDvrCard extends HTMLElement {
       .filter(
         (id) =>
           id.startsWith("camera.") &&
-          registry[id].platform === PLATFORM &&
-          !registry[id].hidden &&
-          (!this._config.device_id || registry[id].device_id === this._config.device_id)
+          (registry[id].pl || registry[id].platform) === PLATFORM &&
+          !registry[id].hb && !registry[id].hidden &&
+          (!this._config.device_id || (registry[id].di || registry[id].device_id) === this._config.device_id)
       )
       .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   }
@@ -364,9 +365,13 @@ class IntelbrasDvrCard extends HTMLElement {
   _name(entityId) {
     const registry = (this._hass.entities || {})[entityId];
     // The DVR names its channels in one language; a name the user gave is kept.
-    const stock = registry && registry.platform === PLATFORM &&
-      /^(DVR Canal )?(\d+)$/.exec(registry.name || (/(\d+)$/.exec(entityId) || [])[1] || "");
+    const platform = registry && (registry.pl || registry.platform);
+    const userName = registry && (registry.en || registry.name);
+    const origName = registry && (registry.original_name);
+    const stock = platform === PLATFORM &&
+      /^(DVR Canal |DVR Channel )?(\d+)$/.exec(userName || origName || (/(\d+)$/.exec(entityId) || [])[1] || "");
     if (stock) return this._t("channel", { n: stock[2] });
+    if (userName) return userName;
     const state = this._hass.states[entityId];
     return (state && state.attributes.friendly_name) || entityId;
   }
@@ -591,8 +596,9 @@ class IntelbrasDvrCard extends HTMLElement {
   _ownCameras() {
     const registry = this._hass.entities || {};
     return Object.keys(registry)
-      .filter((id) => id.startsWith("camera.") && registry[id].platform === PLATFORM &&
-        !registry[id].hidden)
+      .filter((id) => id.startsWith("camera.") &&
+        (registry[id].pl || registry[id].platform) === PLATFORM &&
+        !registry[id].hb && !registry[id].hidden)
       .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   }
 
@@ -781,7 +787,7 @@ class IntelbrasDvrCard extends HTMLElement {
       const cell = this._cell(entityId, this._cameraChannel(entityId));
       cell.el.className = "cell";
       cell.tag.textContent = this._name(entityId);
-      cell.tag.hidden = false;
+      cell.tag.hidden = this._config.show_names === false;
       cell.badge.hidden = true;
       this._paint(cell, entityId);
       return cell;
@@ -1801,7 +1807,7 @@ class IntelbrasDvrCard extends HTMLElement {
     const used = channels.map((channel) => {
       const cell = this._cell(this._channelCamera(channel), channel);
       cell.tag.textContent = this._label(channel);
-      cell.tag.hidden = !this._all;
+      cell.tag.hidden = !this._all || this._config.show_names === false;
       if (channel !== rec.channel) {
         const before = kept.find((other) => other.channel === channel) || {};
         this._others.push({ at: null, url: null, token: null, note: null, player: null,

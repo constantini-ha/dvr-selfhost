@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/constantini-ha/dvr-selfhost/releases"><img src="https://img.shields.io/github/v/release/constantini-ha/dvr-selfhost?style=flat-square&color=41BDF5" alt="release"></a>
-  <img src="https://img.shields.io/badge/Home_Assistant-2024.1+-41BDF5?style=flat-square" alt="Home Assistant">
+  <img src="https://img.shields.io/badge/Home_Assistant-2025.1+-41BDF5?style=flat-square" alt="Home Assistant">
   <img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="MIT">
 </p>
 
@@ -63,8 +63,9 @@ type: custom:intelbras-dvr-card
 columns: 2            # optional
 default_view: grid    # optional: grid (default) or timeline
 title: Cameras        # optional
+show_names: true      # optional: show channel name labels in the grid (default true)
 entities:             # optional, default is every DVR channel
-  - camera.dvr_canal_1
+  - camera.dvr_channel_1
 ```
 
 The timeline works like the DVR's own app: drag the strip under the needle to go
