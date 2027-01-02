@@ -80,6 +80,7 @@ const STRINGS = {
     card_desc: "The DVR cameras live, each with a timeline of its recordings",
     field_title: "Title",
     field_columns: "Columns",
+    field_show_names: "Show channel names",
     field_entities: "Cameras (empty = every DVR camera)",
   },
   "pt-BR": {
@@ -162,6 +163,7 @@ const STRINGS = {
     card_desc: "As câmeras do DVR ao vivo, cada uma com a linha do tempo das gravações",
     field_title: "Título",
     field_columns: "Colunas",
+    field_show_names: "Mostrar nomes dos canais",
     field_entities: "Câmeras (vazio = todas as do DVR)",
   },
   es: {
@@ -244,6 +246,7 @@ const STRINGS = {
     card_desc: "Las cámaras del DVR en vivo, cada una con la línea de tiempo de sus grabaciones",
     field_title: "Título",
     field_columns: "Columnas",
+    field_show_names: "Mostrar nombres de canales",
     field_entities: "Cámaras (vacío = todas las del DVR)",
   },
 };

@@ -101,9 +101,10 @@ class IntelbrasDvrAlerts extends HTMLElement {
 
   _name(channel) {
     const registry = this._hass.entities || {};
-    const own = Object.values(registry).find((e) => e.platform === PLATFORM &&
-      e.entity_id.startsWith("camera.") && new RegExp(`\\D${channel}$`).test(e.entity_id));
-    const given = own && own.name && !/^(DVR Canal )?\d+$/.test(own.name) ? own.name : null;
+    const own = Object.values(registry).find((e) => (e.pl || e.platform) === PLATFORM &&
+      (e.ei || e.entity_id).startsWith("camera.") && new RegExp(`\\D${channel}$`).test(e.ei || e.entity_id));
+    const userName = own && (own.en || own.name);
+    const given = userName && !/^(DVR Canal |DVR Channel )?\d+$/.test(userName) ? userName : null;
     return given || this._t("channel", { n: channel });
   }
 

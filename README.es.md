@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/constantini-ha/dvr-selfhost/releases"><img src="https://img.shields.io/github/v/release/constantini-ha/dvr-selfhost?style=flat-square&color=41BDF5" alt="versión"></a>
-  <img src="https://img.shields.io/badge/Home_Assistant-2024.1+-41BDF5?style=flat-square" alt="Home Assistant">
+  <img src="https://img.shields.io/badge/Home_Assistant-2025.1+-41BDF5?style=flat-square" alt="Home Assistant">
   <img src="https://img.shields.io/badge/licencia-MIT-green?style=flat-square" alt="MIT">
 </p>
 
@@ -65,8 +65,9 @@ type: custom:intelbras-dvr-card
 columns: 2            # opcional
 default_view: grid    # opcional: grid (por defecto) o timeline
 title: Cámaras        # opcional
+show_names: true      # opcional: mostrar el nombre del canal en la cuadrícula (por defecto true)
 entities:             # opcional, por defecto todos los canales del DVR
-  - camera.dvr_canal_1
+  - camera.dvr_channel_1
 ```
 
 La línea de tiempo funciona como en la app del propio DVR: arrastra la regla
@@ -96,6 +97,10 @@ No hace falta ninguna otra biblioteca de tarjetas. La página y la tarjeta
 hablan español, portugués e inglés, siguiendo a Home Assistant.
 
 ## Instalación
+
+**Haz clic en este botón para instalar desde el Home Assistant Marketplace o HACS:**
+
+[![Abre tu instancia de Home Assistant y abre el repositorio en el Home Assistant Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=constantini-ha&repository=dvr-selfhost&category=integration)
 
 1. **HACS** (o Marketplace desde 2026.11) → ⋮ → **Repositorios personalizados**
 2. URL `https://github.com/constantini-ha/dvr-selfhost`, categoría *Integración*
