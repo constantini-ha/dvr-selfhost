@@ -94,6 +94,10 @@ Portuguese and Spanish, following Home Assistant.
 
 ## Installation
 
+**Click on this button to install via the Home Assistant Marketplace or HACS:**
+
+[![Open your Home Assistant instance and open the repository inside the Home Assistant Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=constantini-ha&repository=dvr-selfhost&category=integration)
+
 1. **HACS** (or Marketplace from 2026.11) → ⋮ → **Custom repositories**
 2. URL `https://github.com/constantini-ha/dvr-selfhost`, category *Integration*
 3. Install, restart, then **Settings → Devices & services → Add integration → DVR Selfhost**
